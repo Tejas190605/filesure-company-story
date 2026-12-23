@@ -26,9 +26,11 @@ This application separates **reported facts**, **deterministic normalization**, 
 
 ## Key Features
 
-- **The Company in 60 Seconds:** Dynamically generated executive summary from normalized filing records with zero hardcoded company prose or invented business causes.
-- **4 Headline KPI Cards:** Latest reported revenue (`₹11.25 Cr`), profit (`₹1.02 Cr`), calculated profit margin (`9.10%`), and share allotment proceeds (`₹45 L`, kept distinct from paid-up capital) with exact INR amounts and filing IDs.
-- **Interactive Financial Visualization:** Three separate views (`Revenue`, `Profit`, `Profit margin`) with a genuine missing-data gap for `FY 2020-21`, annotated anomaly for `FY 2023-24`, revised accounts indicator for `FY 2021-22`, and a complete accessible INR table (with expandable details on both desktop and mobile).
+- **The Company in 60 Seconds:** Scannable 2×2 editorial brief (*Origins*, *Latest reported*, *Capital & board*, *Key limitations*) with inline clickable source filing IDs.
+- **4 Headline KPI Cards:** Latest reported revenue (`₹11.25 Cr`), profit (`₹1.02 Cr`), calculated profit margin (`9.10%`), and share allotment proceeds (`₹45 L`, kept distinct from paid-up capital) with exact INR amounts and clickable filing IDs.
+- **Interactive Financial Visualization & Coverage Matrix:** Three separate views (`Revenue`, `Profit`, `Profit margin`) where clicking any bar/dot opens its source filing; genuine missing-data gap for `FY 2020-21`; annotated anomaly for `FY 2023-24`; revised accounts indicator for `FY 2021-22`; compact `FY × Filing type` coverage matrix; complete accessible INR table (desktop + mobile expandable details); and **Export CSV** (formula-injection protected, empty missing cells).
+- **Accessible Source Evidence Drawer:** Clicking any filing ID across the summary, KPI cards, charts, coverage matrix, table, timeline, funding/loans, or data-quality panel opens normalized vs raw figures, duplicate/revision lineage, related audit notes, read-only unverified anomaly context, and original JSON (`Escape` close, focus restoration, keyboard-scrollable body).
+- **Shareable Print / Save PDF:** Native `window.print()` layout hiding interactive controls (zero heavy PDF libraries).
 - **Year-by-Year Story Timeline:** Grouped by Indian financial year (`Apr–Mar`) with separate filing dates, both same-day director changes preserved, and pagination for large inputs.
 - **Directors, Shareholders, Funding & Loans:** Directors explicitly labeled *per supplied records*, available annual returns noted honestly, share allotment separated from initial capital, and contradictory loan dates left explicitly **unresolved**.
 - **Behind the Numbers (Data Quality Panel):** Expandable audit findings grouped into plain-English categories with exact original JSON evidence.
@@ -103,9 +105,10 @@ Set `QA_URL=https://your-deployment.vercel.app/` to run the same suite against a
 
 ## Verified Results
 
-- **Unit & adversarial tests (`npm test`):** `5` files, **`37` passed, `0` failed**
+- **Unit & adversarial tests (`npm test`):** `7` files, **`45` passed, `0` failed**
 - **Production browser E2E (`tests/e2e/qa_suite.py`):** **`17/17` passed**, `7/7` viewports (`320`–`1920`) zero overflow, `0` console errors, `0` page errors
-- **Automated accessibility (`axe-core`):** **`0` violations** across all 6 tested states
+- **Source Evidence Drawer (`tests/e2e/verify_drawer.py`):** `drawer_open: true`, `escape_closed: true`, `focus_restored: true`, `0` `axe-core` violations
+- **Automated accessibility (`axe-core`):** **`0` violations** across all 6 tested states + open Source Evidence Drawer
 - **Lighthouse (production preview):**
   - Desktop: Performance **`99`**, Accessibility **`100`**, Best Practices **`96`**, SEO **`91`**
   - Mobile: Performance **`85`**, Accessibility **`100`**, Best Practices **`96`**, SEO **`91`**
