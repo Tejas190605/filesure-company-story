@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Suspense, lazy, useMemo, useState } from 'react';
 import rawDemoData from '../data/filings.json';
 import { CompanyHeader } from './components/CompanyHeader.tsx';
 import { CompanyTimeline } from './components/CompanyTimeline.tsx';
@@ -7,7 +7,6 @@ import { DatasetUpload } from './components/DatasetUpload.tsx';
 import { EmptyState } from './components/EmptyState.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import { FilingLedger } from './components/FilingLedger.tsx';
-import { FinancialChart } from './components/FinancialChart.tsx';
 import { FinancialMetrics } from './components/FinancialMetrics.tsx';
 import { FinancialTable } from './components/FinancialTable.tsx';
 import { FundingSection } from './components/FundingSection.tsx';
@@ -15,6 +14,24 @@ import { GovernanceSection } from './components/GovernanceSection.tsx';
 import { StorySummary } from './components/StorySummary.tsx';
 import { processFilings } from './lib/processFilings.ts';
 import type { ProcessFilingsResult } from './lib/types.ts';
+
+const FinancialChart = lazy(() =>
+  import('./components/FinancialChart.tsx').then((m) => ({ default: m.FinancialChart })),
+);
+
+function ChartSkeleton() {
+  return (
+    <div
+      className="h-[540px] w-full animate-pulse rounded-lg border border-line bg-surface p-4 sm:h-[480px] sm:p-6"
+      aria-busy="true"
+      aria-label="Loading financial chart"
+    >
+      <div className="h-5 w-48 rounded bg-surface-subtle" />
+      <div className="mt-2 h-3 w-72 max-w-full rounded bg-surface-subtle" />
+      <div className="mt-6 h-72 w-full rounded bg-surface-subtle sm:h-80" />
+    </div>
+  );
+}
 
 function CompanyStoryApp() {
   const defaultResult = useMemo(() => processFilings(rawDemoData), []);
@@ -75,7 +92,9 @@ function CompanyStoryApp() {
                     source filing ID and declared unit.
                   </p>
                 </div>
-                <FinancialChart series={result.financialSeries} />
+                <Suspense fallback={<ChartSkeleton />}>
+                  <FinancialChart series={result.financialSeries} />
+                </Suspense>
                 <FinancialTable
                   series={result.financialSeries}
                   supersededAccounts={result.supersededAccounts}
