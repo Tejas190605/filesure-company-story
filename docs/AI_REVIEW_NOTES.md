@@ -29,3 +29,22 @@ Per assignment policy, all AI-assisted mistakes encountered during development a
   - **Fix:** Normalized trailing punctuation in `DatasetUpload.tsx`.
 - **Browser research limitation:**
   - `https://www.filesure.in/` returned `403 Forbidden` to automated fetch and Chrome remote debugging (`DevToolsActivePort`) was unavailable for the browser subagent. Documented transparently instead of inventing brand hex codes.
+
+## Phase 4 — Independent QA & Adversarial Testing
+- **WCAG AA contrast violation caught by `axe-core`:**
+  - `--color-ink-subtle` (`#64748b`) on `--color-surface-subtle` (`#f1f5f9`) fell below `4.5:1` across 26 desktop nodes and 12 mobile nodes.
+  - **Fix:** Darkened `--color-ink-subtle` to `#475569` and `--color-ink-muted` to `#334155`. Re-audit confirmed `0` violations across all 6 tested states and Lighthouse Accessibility `100`.
+- **Upload modal keyboard gap (`DatasetUpload.tsx`):**
+  - Modal lacked `Escape` key dismissal, initial focus move, and focus restoration to `"Load JSON"` button.
+  - **Fix:** Added `useEffect` focus capture/restore and `Escape` handler; verified via Playwright (`modal_escape_closed: true`, `modal_focus_restored: true`).
+- **Unbounded FY range vulnerability (`dates.ts`):**
+  - `generateFinancialYearRange` lacked a span cap and `isValidFinancialYear` lacked year bounds.
+  - **Fix:** Added `1800–2200` bounds and `MAX_FINANCIAL_YEAR_SPAN = 150`; added regression test in `tests/adversarial.test.ts`.
+- **Mobile `FinancialTable` detail parity gap:**
+  - Mobile cards lacked the expandable details available on desktop table rows.
+  - **Fix:** Added expandable `Details` button revealing declared units, revision diffs, and YoY qualifications on mobile.
+- **Initial JS bundle size:**
+  - Recharts was eagerly bundled (`869.38 kB` minified / `250.42 kB` gzip).
+  - **Fix:** Lazy-loaded `FinancialChart` with `React.lazy` + fixed-height skeleton; initial chunk reduced to `395.00 kB` minified (`113.57 kB` gzip, `-54.6%`).
+- **Missing `<meta name="description">`:**
+  - Added meta description in `index.html`, raising Lighthouse SEO from `82` to `91`.
