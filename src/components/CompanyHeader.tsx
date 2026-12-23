@@ -1,4 +1,4 @@
-import { FileJson, RotateCcw } from 'lucide-react';
+import { FileJson, Printer, RotateCcw } from 'lucide-react';
 import { formatDisplayDate } from '../lib/format.ts';
 import type { ProcessFilingsResult } from '../lib/types.ts';
 
@@ -52,6 +52,15 @@ export function CompanyHeader({
             </div>
 
             <div className="no-print flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="hidden min-h-9 items-center gap-1.5 rounded-md border border-line-strong bg-surface px-2.5 py-1.5 text-xs font-medium text-ink transition-colors hover:bg-surface-subtle sm:inline-flex"
+                title="Print or save PDF report"
+              >
+                <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Print / PDF</span>
+              </button>
               {isCustomDataset && (
                 <button
                   type="button"

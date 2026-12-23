@@ -6,6 +6,7 @@ import { DataQualityPanel } from './components/DataQualityPanel.tsx';
 import { DatasetUpload } from './components/DatasetUpload.tsx';
 import { EmptyState } from './components/EmptyState.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
+import { FilingCoverageMatrix } from './components/FilingCoverageMatrix.tsx';
 import { FilingLedger } from './components/FilingLedger.tsx';
 import { FinancialMetrics } from './components/FinancialMetrics.tsx';
 import { FinancialTable } from './components/FinancialTable.tsx';
@@ -100,9 +101,15 @@ function CompanyStoryApp() {
                     onInspectFiling={setSelectedFilingId}
                   />
                 </Suspense>
+                <FilingCoverageMatrix
+                  series={result.financialSeries}
+                  onInspectFiling={setSelectedFilingId}
+                />
                 <FinancialTable
+                  companyName={result.company.name}
                   series={result.financialSeries}
                   supersededAccounts={result.supersededAccounts}
+                  onInspectFiling={setSelectedFilingId}
                 />
               </section>
             )}
@@ -111,7 +118,7 @@ function CompanyStoryApp() {
 
             <GovernanceSection result={result} />
 
-            <FundingSection result={result} />
+            <FundingSection result={result} onInspectFiling={setSelectedFilingId} />
 
             <DataQualityPanel result={result} onInspectFiling={setSelectedFilingId} />
 

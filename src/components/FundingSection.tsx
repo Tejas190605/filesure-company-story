@@ -4,9 +4,10 @@ import type { ProcessFilingsResult } from '../lib/types.ts';
 
 interface FundingSectionProps {
   result: ProcessFilingsResult;
+  onInspectFiling: (id: string) => void;
 }
 
-export function FundingSection({ result }: FundingSectionProps) {
+export function FundingSection({ result, onInspectFiling }: FundingSectionProps) {
   const { shareAllotments, company, loanPairs } = result;
 
   return (
@@ -56,7 +57,13 @@ export function FundingSection({ result }: FundingSectionProps) {
                 className="rounded border border-line bg-canvas px-3 py-2.5 text-xs tabular-nums"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono font-medium text-ink">{rec.id}</span>
+                  <button
+                    type="button"
+                    onClick={() => onInspectFiling(rec.id)}
+                    className="font-mono font-medium text-ink underline decoration-line-strong underline-offset-2 hover:text-accent"
+                  >
+                    {rec.id}
+                  </button>
                   <span className="text-ink-subtle">
                     Filed {formatDisplayDate(rec.filedDate)}
                   </span>
@@ -128,9 +135,13 @@ export function FundingSection({ result }: FundingSectionProps) {
                         {pair.registration ? (
                           <>
                             {formatDisplayDate(pair.registration.filedDate)}{' '}
-                            <span className="font-mono text-[11px] font-normal text-ink-subtle">
+                            <button
+                              type="button"
+                              onClick={() => onInspectFiling(pair.registration!.id)}
+                              className="font-mono text-[11px] font-normal text-ink-muted underline decoration-line-strong underline-offset-2 hover:text-accent"
+                            >
                               ({pair.registration.id})
-                            </span>
+                            </button>
                           </>
                         ) : (
                           'Not in dataset'
@@ -143,9 +154,13 @@ export function FundingSection({ result }: FundingSectionProps) {
                         {pair.repayment ? (
                           <>
                             {formatDisplayDate(pair.repayment.filedDate)}{' '}
-                            <span className="font-mono text-[11px] font-normal text-ink-subtle">
+                            <button
+                              type="button"
+                              onClick={() => onInspectFiling(pair.repayment!.id)}
+                              className="font-mono text-[11px] font-normal text-ink-muted underline decoration-line-strong underline-offset-2 hover:text-accent"
+                            >
                               ({pair.repayment.id})
-                            </span>
+                            </button>
                           </>
                         ) : (
                           'Not in dataset'

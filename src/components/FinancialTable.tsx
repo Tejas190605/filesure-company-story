@@ -1,23 +1,50 @@
 import { Fragment, useState } from 'react';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronRight, Download } from 'lucide-react';
+import { buildFinancialSeriesCsv, downloadCsvFile } from '../lib/exportCsv.ts';
 import { formatDisplayDate, formatInrCompact, formatInrExact, formatPercent } from '../lib/format.ts';
 import type { FinancialYearRow, SupersededAccount } from '../lib/types.ts';
 
 interface FinancialTableProps {
+  companyName: string | null;
   series: FinancialYearRow[];
   supersededAccounts: SupersededAccount[];
+  onInspectFiling: (id: string) => void;
 }
 
-export function FinancialTable({ series, supersededAccounts }: FinancialTableProps) {
+export function FinancialTable({
+  companyName,
+  series,
+  supersededAccounts,
+  onInspectFiling,
+}: FinancialTableProps) {
   const [expandedFy, setExpandedFy] = useState<string | null>(null);
+
+  function handleExportCsv() {
+    const csv = buildFinancialSeriesCsv(companyName, series);
+    const slug = (companyName ?? 'company')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'company';
+    downloadCsvFile(`${slug}-financials-inr.csv`, csv);
+  }
 
   return (
     <div className="rounded-lg border border-line bg-surface">
-      <div className="border-b border-line px-4 py-3.5 sm:px-6">
-        <h3 className="text-base font-semibold text-ink">All financial years (exact INR)</h3>
-        <p className="mt-0.5 text-xs text-ink-subtle">
-          Click any revised or flagged row to inspect its original filing details.
-        </p>
+      <div className="flex flex-col gap-2 border-b border-line px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div>
+          <h3 className="text-base font-semibold text-ink">All financial years (exact INR)</h3>
+          <p className="mt-0.5 text-xs text-ink-subtle">
+            Click any source ID to open original evidence, or expand revised/flagged rows for diffs.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleExportCsv}
+          className="no-print inline-flex min-h-8 shrink-0 items-center gap-1.5 self-start rounded-md border border-line-strong bg-surface px-3 py-1 text-xs font-medium text-ink transition-colors hover:bg-surface-subtle sm:self-center"
+        >
+          <Download className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Export CSV</span>
+        </button>
       </div>
 
       {/* Desktop & tablet table */}
@@ -79,7 +106,17 @@ export function FinancialTable({ series, supersededAccounts }: FinancialTablePro
                       </div>
                     </td>
                     <td className="px-3 py-3 font-mono text-ink-muted">
-                      {row.canonicalAccount?.id ?? '—'}
+                      {row.canonicalAccount ? (
+                        <button
+                          type="button"
+                          onClick={() => onInspectFiling(row.canonicalAccount!.id)}
+                          className="underline decoration-line-strong underline-offset-2 hover:text-accent"
+                        >
+                          {row.canonicalAccount.id}
+                        </button>
+                      ) : (
+                        '—'
+                      )}
                     </td>
                     <td className="px-3 py-3 text-ink-muted">
                       {formatDisplayDate(row.canonicalAccount?.filedDate ?? null)}

@@ -272,6 +272,27 @@ export function SourceEvidenceDrawer({
                               <p className="mt-0.5 leading-relaxed text-ink-muted">
                                 {f.explanation}
                               </p>
+                              {f.code === 'SHARP_REVENUE_DROP' &&
+                                typeof f.evidence.illustrativeIfCroresRevenueInr === 'number' &&
+                                typeof f.evidence.illustrativeIfCroresProfitInr === 'number' && (
+                                  <div className="mt-2 rounded border border-dashed border-warning/50 bg-surface p-2.5 text-[11px] text-ink-muted">
+                                    <p className="font-semibold text-ink">
+                                      Unverified hypothesis (never used in totals or charts)
+                                    </p>
+                                    <p className="mt-0.5 tabular-nums">
+                                      If declared unit had been <strong>crores</strong> instead of{' '}
+                                      <strong>{String(f.evidence.declaredUnit ?? 'lakhs')}</strong>,
+                                      revenue would equal{' '}
+                                      {formatInrExact(f.evidence.illustrativeIfCroresRevenueInr)} (
+                                      {formatInrCompact(f.evidence.illustrativeIfCroresRevenueInr)})
+                                      and profit would equal{' '}
+                                      {formatInrExact(f.evidence.illustrativeIfCroresProfitInr)} (
+                                      {formatInrCompact(f.evidence.illustrativeIfCroresProfitInr)}).
+                                      Requires independent verification against the signed filing
+                                      PDF/XBRL.
+                                    </p>
+                                  </div>
+                                )}
                             </div>
                           </div>
                         </li>
