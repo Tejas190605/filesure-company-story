@@ -79,7 +79,7 @@
 | 11 | `S1131` | Director joined | `2020-12-02` | `2020-12-02` | `null` | `name: Farah Khan` | Legitimate `null` FY; same-day director transition |
 | 12 | `S1166` | Accounts | `2022-10-27` | `2022-10-27` | `2021-22` | `unit: lakhs`, `rev: 402.9`, `prof: 31.5` | **Superseded** original accounts for FY 2021-22 |
 | 13 | `S1171` | Accounts | `2022-12-15` | `2022-12-15` | `2021-22` | `unit: lakhs`, `rev: 412.9`, `prof: 29.8`, `note: "Revised"` | **Revised accounts** (supersedes `S1166`) |
-| 14 | `S1190` | Loan repaid | `2019-06-30` | `2019-06-30` | `null` | `lender: Sample Bank`, `amount_inr: 12000000` | Legitimate `null` FY; **Severe chronology conflict** (`203` days before `S1102`); **Array order inversion** (`-1264` days vs `S1171`) |
+| 14 | `S1190` | Loan repaid | `2019-06-30` | `2019-06-30` | `null` | `lender: Sample Bank`, `amount_inr: 12000000` | Legitimate `null` FY; **Severe chronology conflict** (`204` days before `S1102`); **Array order inversion** (`-1264` days vs `S1171`) |
 | 15 | `S1204` | Accounts | `2023-10-29` | `2023-10-29` | `2022-23` | `unit: crores`, `rev: 6.38`, `prof: 0.54` | Unit changed `lakhs` → `crores` |
 | 16 | `S1205` | Annual return | `2023-11-28` | `2023-11-28` | `2022-23` | `shareholders: 5` | Clean (`+3` shareholders since FY 2017-18) |
 | 17 | `S1239` | Accounts | `2024-10-30` | `2024-10-30` | `2023-24` | `unit: lakhs`, `rev: 8.91`, `prof: 0.77` | **CRITICAL suspected 100× unit-label mismatch** (`lakhs` declared vs `crores`-scale numbers) |
@@ -90,7 +90,7 @@
 All 19 dates parse to **valid calendar dates** (no impossible dates like `2023-02-30` or `13/13/2020`). However, raw array order is sorted by **filing ID**, not by **filing date**, causing **2 date inversions**:
 
 1. **Index 10 (`S1130`, `2020-12-02`) and Index 11 (`S1131`, `2020-12-02`)** appear *after* Index 9 (`S1129`, `2021-01-12`) — **`-41` days** out of order.
-2. **Index 14 (`S1190`, `2019-06-30`)** appears *after* Index 13 (`S1171`, `2022-12-15`) — **`-1,264` days** out of order (and `203` days *before* `S1102`, its matching `Loan registered` filing on `2020-01-20`).
+2. **Index 14 (`S1190`, `2019-06-30`)** appears *after* Index 13 (`S1171`, `2022-12-15`) — **`-1,264` days** out of order (and `204` days *before* `S1102`, its matching `Loan registered` filing on `2020-01-20`).
 
 When sorted strictly by parsed `filed` date (tie-broken by original array index / ID), the timeline places `S1190` between `S1077` (`2019-02-15`) and `S1081` (`2019-10-29`), and places `S1130`/`S1131` between `S1102` (`2020-01-20`) and `S1129` (`2021-01-12`).
 
@@ -202,13 +202,13 @@ Every issue below uses the required 8-part forensic reporting structure.
 - **Original evidence:**
   - `S1102`: `id: "S1102"`, `form: "Loan registered"`, `filed: "2020-01-20"`, `financial_year: null`, `lender: "Sample Bank"`, `amount_inr: 12000000`
   - `S1190`: `id: "S1190"`, `form: "Loan repaid"`, `filed: "2019-06-30"`, `financial_year: null`, `lender: "Sample Bank"`, `amount_inr: 12000000`
-  - **Date discrepancy:** `S1190` is dated **`203` days earlier** than `S1102`.
+  - **Date discrepancy:** `S1190` is dated **`204` days earlier** than `S1102` (Jul 31 + Aug 31 + Sep 30 + Oct 31 + Nov 30 + Dec 31 + Jan 20 = 204). *(Corrected from an earlier Phase 1 mental-arithmetic typo of 203 days; verified against `date(2020, 1, 20) - date(2019, 6, 30) = 204`.)*
   - **Scope note:** We do **not** infer chronological information or batch-entry errors from filing IDs (`S1190` having a higher ID than `S1102` does not establish when it was actually submitted or whether a date-entry error occurred).
 - **Why it matters:** Stating *"The ₹1.20 Cr loan is repaid"* or *"The ₹1.20 Cr loan is still outstanding"* would assert a conclusion that directly contradicts or ignores the source records.
 - **Deterministically correctable?** **No.** The true relationship and actual dates cannot be verified from this JSON.
 - **Proposed handling strategy:** Place `S1102` and `S1190` side-by-side in a dedicated **Loans / Charges** summary card with status explicitly labeled **`"Status unresolved (conflicting dates)"`**. Do not silently change `2019-06-30` to `2023-06-30` or pair them as a confirmed settled loan. In the raw chronological timeline, place each record at its reported `filed` date *with* a visible warning marker cross-referencing the other ID.
 - **What must remain uncertain:** Whether (a) `S1190` contains a wrong year/date, (b) `S1102` was registered/recorded late relative to the underlying loan, or (c) `S1102` and `S1190` refer to two separate ₹1.20 Cr loans with the same lender.
-- **How to communicate to the user:** *"Conflicting loan dates: A ₹1.20 Cr loan from Sample Bank is recorded as registered on 20 Jan 2020 (`S1102`), while a ₹1.20 Cr repayment to Sample Bank is dated 30 Jun 2019 (`S1190`) — 203 days earlier. Because the source records contradict each other, we do not classify the loan as outstanding or repaid."*
+- **How to communicate to the user:** *"Conflicting loan dates: A ₹1.20 Cr loan from Sample Bank is recorded as registered on 20 Jan 2020 (`S1102`), while a ₹1.20 Cr repayment to Sample Bank is dated 30 Jun 2019 (`S1190`) — 204 days earlier. Because the source records contradict each other, we do not classify the loan as outstanding or repaid."*
 
 ---
 

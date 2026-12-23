@@ -115,5 +115,5 @@ Rules applied:
 
 | Date | Filing ID | Event | Lender | Amount (INR) | Status |
 | --- | --- | --- | --- | ---: | --- |
-| `2019-06-30` | `S1190` | Loan repaid | Sample Bank | `₹1,20,00,000` | **Contradictory / Unresolved** (`203` days before `S1102`) |
+| `2019-06-30` | `S1190` | Loan repaid | Sample Bank | `₹1,20,00,000` | **Contradictory / Unresolved** (`204` days before `S1102`) |
 | `2020-01-20` | `S1102` | Loan registered | Sample Bank | `₹1,20,00,000` | **Contradictory / Unresolved** |
