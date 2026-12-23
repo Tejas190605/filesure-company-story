@@ -1,24 +1,24 @@
 # AI Conversation History
 
-Per FileSure's take-home assignment instructions, all AI conversations used to build this project must be preserved **unedited** and included or linked with the submission.
+Per FileSure's take-home assignment instructions, all AI conversations used to build this project are preserved **unedited** inside this directory.
 
-## Status
+## Export Inventory
 
-| Item | Status | Notes |
-| --- | --- | --- |
-| Primary Antigravity session (Phases 1–5) | Awaiting manual export | Export unedited from Antigravity before final submission |
-| Subagent conversation (`FileSure Design Researcher`) | Awaiting manual export | Attempted `https://www.filesure.in/` inspection; reported Chrome `DevToolsActivePort` unavailable |
+| File | Session | Role | Export Method | Size |
+| --- | --- | --- | --- | ---: |
+| `main-conversation-unedited.jsonl` | `7fe65cff-3a1d-45dd-88b7-d1c46c6d2f88` | Primary Antigravity session (Phases 1–6) | Direct byte-for-byte copy of Antigravity's native `.system_generated/logs/transcript_full.jsonl` | Snapshot captured during Phase 6 |
+| `subagent-filesure-design-researcher-unedited.jsonl` | `56b054fb-9da9-4aa6-aca2-3ccb75c8ce10` | Browser subagent (*FileSure Design Researcher*) | Direct byte-for-byte copy of Antigravity's native `.system_generated/logs/transcript_full.jsonl` | `4,756` bytes |
 
-## How to Export in Antigravity
+## Privacy & Integrity Scan
 
-1. Open the conversation panel in Antigravity.
-2. Use the native **Export** / **Share** option to export the complete, unedited transcript (Markdown or JSON/HTML) covering:
-   - Phase 1: Independent forensic investigation of `data/filings.json`
-   - Phase 2: TypeScript data-processing engine & Vitest suite
-   - Phase 3: Editorial responsive UI & Playwright visual verification
-   - Phase 4: Independent QA, adversarial tests, `axe-core` audit & Lighthouse
-   - Phase 5: Security review, GitHub prep & Vercel deployment
-3. Save the unedited export file(s) inside this `ai-chats/` directory (or paste the shareable read-only link in `docs/SUBMISSION_CHECKLIST.md`).
-4. Before committing, verify no personal credentials, API keys, or unrelated private conversations appear in the exported file.
+Automated scan run on both exported transcripts before commit:
+- GitHub tokens (`ghp_`, `gho_`, `github_pat_`): **`0` matches**
+- API keys (`AIza...`, `sk-...`): **`0` matches**
+- Private keys (`BEGIN ... PRIVATE KEY`): **`0` matches**
+- `VERCEL_TOKEN`: **`2` literal text matches** in `main-conversation-unedited.jsonl` (from our own Phase 5 secret-scan regex command — not an actual token)
+- Email address: **`1` match** in `main-conversation-unedited.jsonl` (the repository owner's Git commit email printed by `git config user.email`)
 
-> No conversations have been summarized, edited, or fabricated.
+## Genuine Limitations
+
+- `main-conversation-unedited.jsonl` is a snapshot captured immediately before the final Phase 6 commit and summary message; you may also export the final completed session via Antigravity's native UI Export/Share control if you want the closing lines appended.
+- No conversations were summarized, rewritten, or selectively edited. All genuine errors and corrections remain intact.
