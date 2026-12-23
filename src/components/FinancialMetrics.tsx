@@ -3,11 +3,11 @@ import type { ProcessFilingsResult } from '../lib/types.ts';
 
 interface FinancialMetricsProps {
   result: ProcessFilingsResult;
+  onInspectFiling: (id: string) => void;
 }
 
-export function FinancialMetrics({ result }: FinancialMetricsProps) {
+export function FinancialMetrics({ result, onInspectFiling }: FinancialMetricsProps) {
   const { metrics, shareAllotments } = result;
-  const allotmentIds = shareAllotments.records.map((r) => r.id).join(', ');
   const isLatestNegative = metrics.latestProfitInr !== null && metrics.latestProfitInr < 0;
 
   return (
@@ -25,7 +25,14 @@ export function FinancialMetrics({ result }: FinancialMetricsProps) {
           {metrics.latestFilingId ? (
             <>
               {' '}
-              · <span className="font-mono text-ink-muted">{metrics.latestFilingId}</span>
+              ·{' '}
+              <button
+                type="button"
+                onClick={() => onInspectFiling(metrics.latestFilingId!)}
+                className="font-mono text-ink-muted underline decoration-line-strong underline-offset-2 hover:text-accent"
+              >
+                {metrics.latestFilingId}
+              </button>
             </>
           ) : null}
           {metrics.latestFilingDate ? ` · ${formatDisplayDate(metrics.latestFilingDate)}` : ''}
@@ -49,7 +56,14 @@ export function FinancialMetrics({ result }: FinancialMetricsProps) {
           {metrics.latestFilingId ? (
             <>
               {' '}
-              · <span className="font-mono text-ink-muted">{metrics.latestFilingId}</span>
+              ·{' '}
+              <button
+                type="button"
+                onClick={() => onInspectFiling(metrics.latestFilingId!)}
+                className="font-mono text-ink-muted underline decoration-line-strong underline-offset-2 hover:text-accent"
+              >
+                {metrics.latestFilingId}
+              </button>
             </>
           ) : null}
         </p>
@@ -83,9 +97,21 @@ export function FinancialMetrics({ result }: FinancialMetricsProps) {
             : 'No allotments in dataset'}
         </p>
         <p className="mt-3 border-t border-line pt-2 text-[11px] text-ink-subtle">
-          {allotmentIds ? (
+          {shareAllotments.records.length > 0 ? (
             <>
-              Proceeds, not paid-up capital · <span className="font-mono text-ink-muted">{allotmentIds}</span>
+              Proceeds, not paid-up capital ·{' '}
+              {shareAllotments.records.map((r, idx) => (
+                <span key={r.id}>
+                  {idx > 0 ? ', ' : ''}
+                  <button
+                    type="button"
+                    onClick={() => onInspectFiling(r.id)}
+                    className="font-mono text-ink-muted underline decoration-line-strong underline-offset-2 hover:text-accent"
+                  >
+                    {r.id}
+                  </button>
+                </span>
+              ))}
             </>
           ) : (
             'Proceeds distinct from paid-up capital'

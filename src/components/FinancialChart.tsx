@@ -20,6 +20,7 @@ type ChartView = 'revenue' | 'profit' | 'margin';
 
 interface FinancialChartProps {
   series: FinancialYearRow[];
+  onInspectFiling?: (id: string) => void;
 }
 
 interface ChartDatum {
@@ -111,7 +112,7 @@ function CustomTooltip({
   );
 }
 
-export function FinancialChart({ series }: FinancialChartProps) {
+export function FinancialChart({ series, onInspectFiling }: FinancialChartProps) {
   const [view, setView] = useState<ChartView>('revenue');
   const [showAllRecent, setShowAllRecent] = useState(false);
 
@@ -166,7 +167,8 @@ export function FinancialChart({ series }: FinancialChartProps) {
             {activeTab.label} by financial year
           </h3>
           <p className="mt-0.5 text-xs text-ink-subtle">
-            Units: {activeTab.unit} · Indian FY (April–March) · Declared source units converted to INR
+            Units: {activeTab.unit} · Indian FY (April–March)
+            {onInspectFiling ? ' · Click any bar or point to inspect its source filing' : ''}
           </p>
         </div>
 
@@ -236,7 +238,16 @@ export function FinancialChart({ series }: FinancialChartProps) {
               />
               <Tooltip content={<CustomTooltip view="revenue" />} cursor={{ fill: '#f1f5f9' }} />
               <ReferenceLine y={0} stroke="#94a3b8" />
-              <Bar dataKey="revenueCr" radius={[3, 3, 0, 0]} maxBarSize={44}>
+              <Bar
+                dataKey="revenueCr"
+                radius={[3, 3, 0, 0]}
+                maxBarSize={44}
+                cursor={onInspectFiling ? 'pointer' : undefined}
+                onClick={(entry) => {
+                  const id = (entry as { payload?: ChartDatum })?.payload?.filingId;
+                  if (id && onInspectFiling) onInspectFiling(id);
+                }}
+              >
                 {data.map((entry) => (
                   <Cell
                     key={entry.fy}
@@ -269,7 +280,15 @@ export function FinancialChart({ series }: FinancialChartProps) {
               />
               <Tooltip content={<CustomTooltip view="profit" />} cursor={{ fill: '#f1f5f9' }} />
               <ReferenceLine y={0} stroke="#475569" strokeWidth={1.25} />
-              <Bar dataKey="profitL" maxBarSize={44}>
+              <Bar
+                dataKey="profitL"
+                maxBarSize={44}
+                cursor={onInspectFiling ? 'pointer' : undefined}
+                onClick={(entry) => {
+                  const id = (entry as { payload?: ChartDatum })?.payload?.filingId;
+                  if (id && onInspectFiling) onInspectFiling(id);
+                }}
+              >
                 {data.map((entry) => (
                   <Cell
                     key={entry.fy}
@@ -328,6 +347,10 @@ export function FinancialChart({ series }: FinancialChartProps) {
                       fill={payload.hasAnomaly ? '#ffffff' : fill}
                       stroke={fill}
                       strokeWidth={2}
+                      style={{ cursor: onInspectFiling && payload.filingId ? 'pointer' : 'default' }}
+                      onClick={() => {
+                        if (payload.filingId && onInspectFiling) onInspectFiling(payload.filingId);
+                      }}
                     />
                   );
                 }}

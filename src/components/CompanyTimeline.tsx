@@ -6,6 +6,7 @@ import type { FinancialYearRow, NormalizedFiling, ProcessFilingsResult } from '.
 
 interface CompanyTimelineProps {
   result: ProcessFilingsResult;
+  onInspectFiling: (id: string) => void;
 }
 
 interface TimelineYearGroup {
@@ -86,7 +87,7 @@ function badgeClass(tone: TimelineYearGroup['badges'][number]['tone']): string {
   }
 }
 
-export function CompanyTimeline({ result }: CompanyTimelineProps) {
+export function CompanyTimeline({ result, onInspectFiling }: CompanyTimelineProps) {
   const [expandedFy, setExpandedFy] = useState<string | null>(null);
   const [page, setPage] = useState(0);
 
@@ -215,13 +216,33 @@ export function CompanyTimeline({ result }: CompanyTimelineProps) {
                     </div>
                     <p className="mt-1 text-sm text-ink-muted">{group.headline}</p>
                   </div>
-                  <span className="mt-0.5 shrink-0 text-ink-subtle">
-                    {isOpen ? (
-                      <ChevronDown className="h-4 w-4" aria-hidden="true" />
-                    ) : (
-                      <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                    )}
-                  </span>
+                  <div className="flex shrink-0 items-center gap-3">
+                    {group.financialRow?.status === 'reported' &&
+                      group.financialRow.revenueInr !== null && (
+                        <div className="hidden text-right text-xs tabular-nums sm:block">
+                          <span className="block font-semibold text-ink">
+                            {formatInrCompact(group.financialRow.revenueInr)}
+                          </span>
+                          <span
+                            className={`block text-[11px] ${
+                              group.financialRow.profitInr !== null &&
+                              group.financialRow.profitInr < 0
+                                ? 'text-negative'
+                                : 'text-ink-subtle'
+                            }`}
+                          >
+                            {formatInrCompact(group.financialRow.profitInr)} profit
+                          </span>
+                        </div>
+                      )}
+                    <span className="mt-0.5 shrink-0 text-ink-subtle">
+                      {isOpen ? (
+                        <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                      )}
+                    </span>
+                  </div>
                 </button>
 
                 {isOpen && (
@@ -240,9 +261,13 @@ export function CompanyTimeline({ result }: CompanyTimelineProps) {
                             <div className="min-w-0">
                               <div className="flex flex-wrap items-center gap-2">
                                 <span className="font-semibold text-ink">{ev.form}</span>
-                                <span className="font-mono text-[11px] text-ink-subtle">
+                                <button
+                                  type="button"
+                                  onClick={() => onInspectFiling(ev.id)}
+                                  className="font-mono text-[11px] text-ink-muted underline decoration-line-strong underline-offset-2 hover:text-accent"
+                                >
                                   {ev.id}
-                                </span>
+                                </button>
                                 {ev.financialYearIsNullLegitimate && (
                                   <span className="text-[10px] text-ink-subtle">
                                     Event filing (not FY-specific)

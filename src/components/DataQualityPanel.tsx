@@ -9,6 +9,7 @@ import type { DataQualityFinding, ProcessFilingsResult } from '../lib/types.ts';
 
 interface DataQualityPanelProps {
   result: ProcessFilingsResult;
+  onInspectFiling: (id: string) => void;
 }
 
 function severityBadge(finding: DataQualityFinding): { label: string; cls: string } {
@@ -27,7 +28,7 @@ function severityBadge(finding: DataQualityFinding): { label: string; cls: strin
   return { label: 'Note', cls: 'border-line bg-surface-subtle text-ink-muted' };
 }
 
-export function DataQualityPanel({ result }: DataQualityPanelProps) {
+export function DataQualityPanel({ result, onInspectFiling }: DataQualityPanelProps) {
   const [expandedCode, setExpandedCode] = useState<string | null>(null);
 
   const grouped = USER_FACING_BUCKETS.map((bucket) => ({
@@ -156,12 +157,15 @@ export function DataQualityPanel({ result }: DataQualityPanelProps) {
                                 <span className="text-ink-subtle">Dataset-level observation</span>
                               ) : (
                                 finding.affectedFilingIds.map((id) => (
-                                  <span
+                                  <button
                                     key={id}
-                                    className="rounded border border-line-strong bg-surface px-1.5 py-0.5 font-mono text-[11px] text-ink"
+                                    type="button"
+                                    onClick={() => onInspectFiling(id)}
+                                    className="rounded border border-line-strong bg-surface px-1.5 py-0.5 font-mono text-[11px] text-ink transition-colors hover:border-accent/50 hover:bg-accent-soft hover:text-accent"
+                                    title={`Inspect source filing ${id}`}
                                   >
                                     {id}
-                                  </span>
+                                  </button>
                                 ))
                               )}
                             </dd>

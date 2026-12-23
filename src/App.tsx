@@ -11,6 +11,7 @@ import { FinancialMetrics } from './components/FinancialMetrics.tsx';
 import { FinancialTable } from './components/FinancialTable.tsx';
 import { FundingSection } from './components/FundingSection.tsx';
 import { GovernanceSection } from './components/GovernanceSection.tsx';
+import { SourceEvidenceDrawer } from './components/SourceEvidenceDrawer.tsx';
 import { StorySummary } from './components/StorySummary.tsx';
 import { processFilings } from './lib/processFilings.ts';
 import type { ProcessFilingsResult } from './lib/types.ts';
@@ -39,6 +40,7 @@ function CompanyStoryApp() {
   const [isCustomDataset, setIsCustomDataset] = useState(false);
   const [customFileName, setCustomFileName] = useState<string | null>(null);
   const [isUploadOpen, setIsUploadOpen] = useState(false);
+  const [selectedFilingId, setSelectedFilingId] = useState<string | null>(null);
 
   function handleLoadCustom(nextResult: ProcessFilingsResult, fileName: string | null) {
     setResult(nextResult);
@@ -73,9 +75,9 @@ function CompanyStoryApp() {
           />
         ) : (
           <>
-            <StorySummary result={result} />
+            <StorySummary result={result} onInspectFiling={setSelectedFilingId} />
 
-            <FinancialMetrics result={result} />
+            <FinancialMetrics result={result} onInspectFiling={setSelectedFilingId} />
 
             {result.financialSeries.length > 0 && (
               <section
@@ -93,7 +95,10 @@ function CompanyStoryApp() {
                   </p>
                 </div>
                 <Suspense fallback={<ChartSkeleton />}>
-                  <FinancialChart series={result.financialSeries} />
+                  <FinancialChart
+                    series={result.financialSeries}
+                    onInspectFiling={setSelectedFilingId}
+                  />
                 </Suspense>
                 <FinancialTable
                   series={result.financialSeries}
@@ -102,13 +107,13 @@ function CompanyStoryApp() {
               </section>
             )}
 
-            <CompanyTimeline result={result} />
+            <CompanyTimeline result={result} onInspectFiling={setSelectedFilingId} />
 
             <GovernanceSection result={result} />
 
             <FundingSection result={result} />
 
-            <DataQualityPanel result={result} />
+            <DataQualityPanel result={result} onInspectFiling={setSelectedFilingId} />
 
             <FilingLedger result={result} />
           </>
@@ -134,6 +139,13 @@ function CompanyStoryApp() {
         isOpen={isUploadOpen}
         onClose={() => setIsUploadOpen(false)}
         onLoadSuccess={handleLoadCustom}
+      />
+
+      <SourceEvidenceDrawer
+        filingId={selectedFilingId}
+        result={result}
+        onClose={() => setSelectedFilingId(null)}
+        onSelectFiling={setSelectedFilingId}
       />
     </div>
   );
