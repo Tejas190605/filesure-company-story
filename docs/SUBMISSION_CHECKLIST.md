@@ -2,8 +2,8 @@
 
 | Item | Status | URL / Notes |
 | --- | --- | --- |
-| Live website URL | Pending Vercel deploy verification | Updated after Step 12/13 |
-| Public GitHub repository URL | Pending `gh auth refresh` push | Target: `https://github.com/Tejas190605/filesure-company-story` |
+| Live website URL | **Live & verified (HTTP 200, no login)** | https://filesure-company-story-smoky.vercel.app/ |
+| Public GitHub repository URL | **Awaiting `gh auth refresh`** | Target: `https://github.com/Tejas190605/filesure-company-story` |
 | AI chat export folder URL | Pending push | Target: `ai-chats/` in repository |
 | Unedited AI conversation transcript(s) | **Awaiting manual export** | Export from Antigravity native UI into `ai-chats/` (do not summarize or edit) |
 | Subagent conversation transcript | **Awaiting manual export** | `FileSure Design Researcher` session (Chrome `DevToolsActivePort` unavailable) |

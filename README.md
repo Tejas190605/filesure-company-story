@@ -4,7 +4,7 @@ An independent take-home assignment prototype for the **FileSure AI Builder Inte
 
 > **Disclaimer:** This is an independent take-home assignment submission using a fictional sample dataset (`data/filings.json`). It is not an official FileSure product.
 
-**Live demonstration:** *(Will be updated immediately after Vercel deployment verification)*
+**Live demonstration:** [https://filesure-company-story-smoky.vercel.app/](https://filesure-company-story-smoky.vercel.app/)
 
 ---
 
