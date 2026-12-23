@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { AlertCircle, Upload, X } from 'lucide-react';
 import { processFilings } from '../lib/processFilings.ts';
 import type { ProcessFilingsResult } from '../lib/types.ts';
@@ -14,6 +14,25 @@ const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB client-side guard
 export function DatasetUpload({ isOpen, onClose, onLoadSuccess }: DatasetUploadProps) {
   const [pastedText, setPastedText] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const prevFocusRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    prevFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    closeBtnRef.current?.focus();
+
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      prevFocusRef.current?.focus();
+    };
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -82,6 +101,7 @@ export function DatasetUpload({ isOpen, onClose, onLoadSuccess }: DatasetUploadP
             </p>
           </div>
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={onClose}
             aria-label="Close upload dialog"

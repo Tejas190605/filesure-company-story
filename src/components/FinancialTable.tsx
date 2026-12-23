@@ -200,74 +200,119 @@ export function FinancialTable({ series, supersededAccounts }: FinancialTablePro
         </table>
       </div>
 
-      {/* Mobile card list (no horizontal page overflow) */}
+      {/* Mobile card list (no horizontal page overflow, full parity for revision/detail inspection) */}
       <div className="divide-y divide-line md:hidden">
-        {series.map((row) => (
-          <div key={row.financialYear} className="p-4 text-xs tabular-nums">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-semibold text-ink">FY {row.financialYear}</span>
-              <span className="font-mono text-[11px] text-ink-subtle">
-                {row.canonicalAccount?.id ?? 'No filing'}
-              </span>
-            </div>
+        {series.map((row) => {
+          const hasDetails =
+            row.supersededAccounts.length > 0 ||
+            row.hasAnomalyWarning ||
+            row.isPartialYear ||
+            row.yoyQualification !== null;
+          const isExpanded = expandedFy === row.financialYear;
+          const supersededInfo = supersededAccounts.find(
+            (s) => s.financialYear === row.financialYear,
+          );
 
-            {row.status === 'missing' ? (
-              <p className="mt-1.5 text-ink-muted">No financial accounts in supplied dataset.</p>
-            ) : (
-              <dl className="mt-2.5 grid grid-cols-3 gap-2">
-                <div>
-                  <dt className="text-[11px] text-ink-subtle">Revenue</dt>
-                  <dd className="mt-0.5 font-medium text-ink">{formatInrCompact(row.revenueInr)}</dd>
-                </div>
-                <div>
-                  <dt className="text-[11px] text-ink-subtle">Profit</dt>
-                  <dd
-                    className={`mt-0.5 font-medium ${
-                      row.profitInr !== null && row.profitInr < 0 ? 'text-negative' : 'text-ink'
-                    }`}
-                  >
-                    {formatInrCompact(row.profitInr)}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-[11px] text-ink-subtle">Margin</dt>
-                  <dd
-                    className={`mt-0.5 font-medium ${
-                      row.profitMarginPct !== null && row.profitMarginPct < 0
-                        ? 'text-negative'
-                        : 'text-ink'
-                    }`}
-                  >
-                    {formatPercent(row.profitMarginPct, 2)}
-                  </dd>
-                </div>
-              </dl>
-            )}
+          return (
+            <div key={row.financialYear} className="p-4 text-xs tabular-nums">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-semibold text-ink">FY {row.financialYear}</span>
+                <span className="font-mono text-[11px] text-ink-subtle">
+                  {row.canonicalAccount?.id ?? 'No filing'}
+                </span>
+              </div>
 
-            <div className="mt-2 flex flex-wrap gap-1">
-              {row.canonicalAccount?.isExplicitRevision && (
-                <span className="rounded border border-accent/30 bg-accent-soft px-1.5 py-0.5 text-[10px] font-medium text-accent">
-                  Revised
-                </span>
+              {row.status === 'missing' ? (
+                <p className="mt-1.5 text-ink-muted">No financial accounts in supplied dataset.</p>
+              ) : (
+                <dl className="mt-2.5 grid grid-cols-3 gap-2">
+                  <div>
+                    <dt className="text-[11px] text-ink-subtle">Revenue</dt>
+                    <dd className="mt-0.5 font-medium text-ink">{formatInrCompact(row.revenueInr)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] text-ink-subtle">Profit</dt>
+                    <dd
+                      className={`mt-0.5 font-medium ${
+                        row.profitInr !== null && row.profitInr < 0 ? 'text-negative' : 'text-ink'
+                      }`}
+                    >
+                      {formatInrCompact(row.profitInr)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-[11px] text-ink-subtle">Margin</dt>
+                    <dd
+                      className={`mt-0.5 font-medium ${
+                        row.profitMarginPct !== null && row.profitMarginPct < 0
+                          ? 'text-negative'
+                          : 'text-ink'
+                      }`}
+                    >
+                      {formatPercent(row.profitMarginPct, 2)}
+                    </dd>
+                  </div>
+                </dl>
               )}
-              {row.hasAnomalyWarning && (
-                <span className="rounded border border-warning/30 bg-warning-soft px-1.5 py-0.5 text-[10px] font-medium text-warning">
-                  Flagged anomaly
-                </span>
-              )}
-              {row.isPartialYear && (
-                <span className="rounded border border-line bg-surface-subtle px-1.5 py-0.5 text-[10px] font-medium text-ink-muted">
-                  Partial year
-                </span>
-              )}
-              {row.canonicalAccount && (
-                <span className="rounded bg-surface-subtle px-1.5 py-0.5 text-[10px] text-ink-subtle">
-                  Filed {formatDisplayDate(row.canonicalAccount.filedDate)} · {row.canonicalAccount.unit}
-                </span>
+
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap gap-1">
+                  {row.canonicalAccount?.isExplicitRevision && (
+                    <span className="rounded border border-accent/30 bg-accent-soft px-1.5 py-0.5 text-[10px] font-medium text-accent">
+                      Revised
+                    </span>
+                  )}
+                  {row.hasAnomalyWarning && (
+                    <span className="rounded border border-warning/30 bg-warning-soft px-1.5 py-0.5 text-[10px] font-medium text-warning">
+                      Flagged anomaly
+                    </span>
+                  )}
+                  {row.isPartialYear && (
+                    <span className="rounded border border-line bg-surface-subtle px-1.5 py-0.5 text-[10px] font-medium text-ink-muted">
+                      Partial year
+                    </span>
+                  )}
+                  {row.canonicalAccount && (
+                    <span className="rounded bg-surface-subtle px-1.5 py-0.5 text-[10px] text-ink-subtle">
+                      Filed {formatDisplayDate(row.canonicalAccount.filedDate)} · {row.canonicalAccount.unit}
+                    </span>
+                  )}
+                </div>
+                {hasDetails && (
+                  <button
+                    type="button"
+                    onClick={() => setExpandedFy(isExpanded ? null : row.financialYear)}
+                    aria-expanded={isExpanded}
+                    className="shrink-0 font-medium text-accent"
+                  >
+                    {isExpanded ? 'Hide details' : 'Details'}
+                  </button>
+                )}
+              </div>
+
+              {isExpanded && (
+                <div className="mt-2.5 space-y-1.5 rounded border border-line bg-canvas p-2.5 text-ink-muted">
+                  {row.canonicalAccount && (
+                    <p>
+                      <strong className="font-semibold text-ink">Declared:</strong>{' '}
+                      {row.canonicalAccount.rawRevenue} rev / {row.canonicalAccount.rawProfit} profit ({row.canonicalAccount.unit}). Exact: {formatInrExact(row.revenueInr)} / {formatInrExact(row.profitInr)}.
+                    </p>
+                  )}
+                  {supersededInfo && (
+                    <p>
+                      <strong className="font-semibold text-ink">Revision diff:</strong>{' '}
+                      Superseded <span className="font-mono">{supersededInfo.superseded.id}</span> ({formatInrExact(supersededInfo.superseded.revenueInr)} rev / {formatInrExact(supersededInfo.superseded.profitInr)} profit).
+                    </p>
+                  )}
+                  {row.yoyQualification && <p>{row.yoyQualification}</p>}
+                  {row.isPartialYear && (
+                    <p>Partial first operating year ({row.partialYearDays} days up to 31 March).</p>
+                  )}
+                </div>
               )}
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </div>
   );

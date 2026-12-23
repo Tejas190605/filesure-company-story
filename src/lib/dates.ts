@@ -132,6 +132,7 @@ export function isValidFinancialYear(fy: unknown): fy is string {
   if (!match) return false;
   const startYear = Number(match[1]);
   const endSuffix = Number(match[2]);
+  if (startYear < 1800 || startYear > 2200) return false;
   return (startYear + 1) % 100 === endSuffix;
 }
 
@@ -168,13 +169,17 @@ export function dateToFinancialYear(isoDate: string): string | null {
 
 /**
  * Generates inclusive sequence of financial years from startFy to endFy.
+ * Bounded to a maximum span of 150 years to protect against malformed or adversarial FY ranges.
  */
+export const MAX_FINANCIAL_YEAR_SPAN = 150;
+
 export function generateFinancialYearRange(startFy: string, endFy: string): string[] {
   const start = financialYearStartYear(startFy);
   const end = financialYearStartYear(endFy);
   if (end < start) return [];
+  const cappedEnd = Math.min(end, start + MAX_FINANCIAL_YEAR_SPAN - 1);
   const years: string[] = [];
-  for (let y = start; y <= end; y += 1) {
+  for (let y = start; y <= cappedEnd; y += 1) {
     years.push(makeFinancialYear(y));
   }
   return years;
