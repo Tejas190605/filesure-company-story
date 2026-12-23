@@ -16,6 +16,7 @@ export function SourceEvidenceDrawer({
   onClose,
   onSelectFiling,
 }: SourceEvidenceDrawerProps) {
+  const drawerRef = useRef<HTMLElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const prevFocusRef = useRef<HTMLElement | null>(null);
 
@@ -28,6 +29,22 @@ export function SourceEvidenceDrawer({
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape') {
         onClose();
+        return;
+      }
+      if (e.key === 'Tab' && drawerRef.current) {
+        const focusables = drawerRef.current.querySelectorAll<HTMLElement>(
+          'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0]!;
+        const last = focusables[focusables.length - 1]!;
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
       }
     }
     window.addEventListener('keydown', handleKeyDown);
@@ -62,7 +79,10 @@ export function SourceEvidenceDrawer({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <aside className="flex h-full w-full max-w-lg flex-col border-l border-line bg-surface shadow-xl">
+      <aside
+        ref={drawerRef}
+        className="flex h-full w-full max-w-lg flex-col border-l border-line bg-surface shadow-xl"
+      >
         {/* Header */}
         <div className="flex items-start justify-between gap-3 border-b border-line px-5 py-4">
           <div className="min-w-0">
